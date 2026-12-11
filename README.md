@@ -1,4 +1,4 @@
-# Práctica: WordPress en EC2 (AWS Academy) y web de una empresa local
+# Práctica: WordPress en EC2 (AWS Academy) y web de tu Proyecto Intermodular (PI)
 
 
 
@@ -17,11 +17,8 @@ Cada alumno o alumna instala su propio WordPress sobre una pila LAMP en una inst
 - Desplegar y asegurar un servidor virtual en la nube (red, puertos, claves SSH).
 - Instalar y configurar un servidor web Apache con PHP y un SGBD MariaDB.
 - Instalar, configurar y administrar un gestor de contenidos: temas, plugins, usuarios y roles.
-- Diseñar y publicar un sitio web corporativo con contenidos estructurados.
+- Diseñar y publicar un sitio web de tu proyecto intermodular con contenidos estructurados.
 
-**Requisitos previos:** acceso al curso Learner Lab, nociones de terminal Linux (cd, ls, nano, sudo) y de conexión por SSH.
-
-**Entregables:** URL del sitio en funcionamiento, usuario de revisión para la profesora, memoria técnica con capturas en cada punto de control, exportación del contenido y copia de la base de datos.
 
 ## Parte 1. Lanzar la instancia EC2 en el Learner Lab
 
@@ -167,7 +164,7 @@ sudo systemctl restart httpd php-fpm
 
 **Punto de control 4:** captura del sitio en el navegador con la IP visible, del panel de administración y de Ajustes → Enlaces permanentes.
 
-## Parte 5. Sitio web de una empresa local
+## Parte 5. Sitio web de tu Proyecto Intermodular (PI)
 
 Con WordPress ya instalado, cada alumno o alumna crea el sitio corporativo de un negocio de la localidad: comercio, taller, panadería, academia, clínica veterinaria, casa rural…
 
