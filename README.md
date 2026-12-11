@@ -1,15 +1,24 @@
-# Práctica: WordPress en EC2 (AWS Academy) y web de tu Proyecto Intermodular (PI)
+# WordPress en AWS y web del Proyecto Intermodular (PI)
 
+- [Datos generales](#datos-generales)
+- [Parte 1. Lanzar la instancia EC2 en el Learner Lab](#parte-1-lanzar-la-instancia-ec2-en-el-learner-lab)
+- [Parte 2. Conexión SSH e instalación de la pila LAMP](#parte-2-conexión-ssh-e-instalación-de-la-pila-lamp)
+- [Parte 3. Base de datos y usuario para WordPress](#parte-3-base-de-datos-y-usuario-para-wordpress)
+- [Parte 4. Descarga, configuración e instalación de WordPress](#parte-4-descarga-configuración-e-instalación-de-wordpress)
+- [Parte 5. Primeros pasos con WordPress](#parte-5-primeros-pasos-con-wordpress)
+- [Parte 6. Sitio web del Proyecto Intermodular](#parte-6-sitio-web-del-proyecto-intermodular)
 
+## Introducción
 
-## Datos generales
+Cada alumno o alumna va a instalar su propio WordPress sobre una pila LAMP en una instancia EC2 con Amazon Linux 2023, dentro del Learner Lab de AWS Academy. Después lo usará para construir el sitio web de su Proyecto Intermodular (PI).&#32;
 
-Cada alumno o alumna instala su propio WordPress sobre una pila LAMP en una instancia EC2 con Amazon Linux 2023, dentro del Learner Lab de AWS Academy. Después lo usa para construir el sitio web de una empresa de la localidad.
+Esta guía usa Amazon Linux 2023 porque es la AMI por defecto y la que documenta AWS. En Ubuntu cambian el gestor de paquetes (`apt`), el usuario (`ubuntu`, `www-data`) y la ruta de Apache (`/etc/apache2`).
 
 | Fase | Contenido | Sesiones orientativas (55 min) |
 | --- | --- | --- |
 | Partes 1–4 | Instancia EC2, pila LAMP, base de datos e instalación de WordPress | 3 |
-| Parte 5 | Sitio web de la empresa local | 5–6 |
+| Parte 5 | Primeros pasos con el panel de WordPress | 1–2 |
+| Parte 6 | Sitio web del Proyecto Intermodular | 5–6 |
 | Entrega | Memoria técnica y revisión del sitio | 1 |
 
 **Objetivos de aprendizaje**
@@ -17,8 +26,11 @@ Cada alumno o alumna instala su propio WordPress sobre una pila LAMP en una inst
 - Desplegar y asegurar un servidor virtual en la nube (red, puertos, claves SSH).
 - Instalar y configurar un servidor web Apache con PHP y un SGBD MariaDB.
 - Instalar, configurar y administrar un gestor de contenidos: temas, plugins, usuarios y roles.
-- Diseñar y publicar un sitio web de tu proyecto intermodular con contenidos estructurados.
+- Diseñar y publicar un sitio web corporativo con contenidos estructurados.
 
+**Requisitos previos:** acceso al curso Learner Lab, nociones de terminal Linux (cd, ls, nano, sudo) y de conexión por SSH.
+
+**Entregables:** URL del sitio en funcionamiento, usuario de revisión para la profesora, memoria técnica con capturas en cada punto de control, exportación del contenido y copia de la base de datos.
 
 ## Parte 1. Lanzar la instancia EC2 en el Learner Lab
 
@@ -89,18 +101,18 @@ WordPress no debe usar la cuenta root de MariaDB: se crea una base de datos y un
 sudo mysql -u root -p
 ```
 
-Dentro de la consola de MariaDB (cambia la contraseña por una tuya y anótala para la parte 4):
+Dentro de la consola de MariaDB (cambia la contraseña por una tuya y anótala para la parte 4). Sustituye «tunombre» por tu nombre en minúsculas y sin tildes, por ejemplo wp-lucia. Como lleva guion, escríbelo siempre entre comillas simples en SQL:
 
 ```sql
 CREATE DATABASE wordpress CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'Cambia_Esta_Clave_2026';
-GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
+CREATE USER 'wp-tunombre'@'localhost' IDENTIFIED BY 'Cambia_Esta_Clave_2026';
+GRANT ALL PRIVILEGES ON wordpress.* TO 'wp-tunombre'@'localhost';
 FLUSH PRIVILEGES;
 SHOW DATABASES;
 EXIT;
 ```
 
-**Punto de control 3:** captura de la salida de `SHOW DATABASES;` y de `SHOW GRANTS FOR 'wpuser'@'localhost';`. En la memoria, explica por qué no se usa root.
+**Punto de control 3:** captura de la salida de `SHOW DATABASES;` y de `SHOW GRANTS FOR 'wp-tunombre'@'localhost';`. En la memoria, explica por qué no se usa root.
 
 ## Parte 4. Descarga, configuración e instalación de WordPress
 
@@ -127,7 +139,7 @@ Cambia estas tres líneas con los datos de la parte 3 (`DB_HOST` se queda en `lo
 
 ```php
 define( 'DB_NAME', 'wordpress' );
-define( 'DB_USER', 'wpuser' );
+define( 'DB_USER', 'wp-tunombre' );
 define( 'DB_PASSWORD', 'Cambia_Esta_Clave_2026' );
 ```
 
@@ -151,7 +163,7 @@ sudo systemctl restart httpd php-fpm
 **5. Instalador web.** Abre `http://IP_ELASTICA` y completa:
 
 - Idioma: Español.
-- Título del sitio: nombre de la empresa.
+- Título del sitio: nombre del Proyecto Intermodular.
 - Usuario administrador: distinto de `admin`, con contraseña robusta.
 - Correo: el tuyo del centro.
 - Visibilidad: marca **Disuadir a los motores de búsqueda de indexar este sitio**.
@@ -164,15 +176,103 @@ sudo systemctl restart httpd php-fpm
 
 **Punto de control 4:** captura del sitio en el navegador con la IP visible, del panel de administración y de Ajustes → Enlaces permanentes.
 
-## Parte 5. Sitio web de tu Proyecto Intermodular (PI)
+## Parte 5. Primeros pasos con WordPress
 
-Con WordPress ya instalado, cada alumno o alumna crea el sitio corporativo de un negocio de la localidad: comercio, taller, panadería, academia, clínica veterinaria, casa rural…
+Antes de crear el sitio del Proyecto Intermodular, cada alumno o alumna recorre el panel de administración con contenido de prueba que borrará al final. Son 1–2 sesiones y no hace falta ningún conocimiento previo de WordPress.
 
-**Elección de la empresa.** Antes de empezar, entrega a la profesora una ficha breve: nombre del negocio, sector, público objetivo, 3 servicios o productos principales y paleta de colores propuesta. Si es una empresa real, el sitio debe dejar claro que es un ejercicio de clase: añade en el pie el texto «Sitio de prácticas del ciclo SMR, no oficial» y mantén activada la opción de disuadir a los buscadores. No publiques datos personales de nadie.
+**1. Entrar al panel.** Abre `http://IP_ELASTICA/wp-admin` e inicia sesión con el usuario administrador. La barra negra superior permite saltar del panel al sitio público (nombre del sitio → **Visitar sitio**) y volver (**Escritorio**). Prueba a ir y volver dos veces.
+
+**2. Conocer el menú lateral.**
+
+| Menú | Para qué sirve |
+| --- | --- |
+| Escritorio | Resumen del sitio y avisos de actualizaciones |
+| Entradas | Noticias o artículos con fecha, categorías y etiquetas |
+| Medios | Biblioteca de imágenes, PDF y otros archivos subidos |
+| Páginas | Contenido fijo: Inicio, Quiénes somos, Contacto… |
+| Comentarios | Moderar lo que escriben los visitantes |
+| Apariencia | Tema, editor del sitio, menús, colores y tipografías |
+| Plugins | Añadir funciones nuevas (formularios, mapas, seguridad…) |
+| Usuarios | Cuentas de acceso y sus roles |
+| Ajustes | Configuración general, portada, enlaces permanentes |
+
+**3. Diferenciar entradas y páginas.** Es el concepto clave de WordPress. Las **entradas** tienen fecha, se ordenan de la más reciente a la más antigua y se agrupan por categorías: son el blog o las noticias. Las **páginas** no tienen fecha y forman la estructura fija del sitio que aparece en el menú.
+
+**4. Crear una entrada con el editor de bloques.** Entradas → **Añadir nueva entrada**.
+
+1. Escribe un título: «Entrada de prueba».
+2. Haz clic debajo y escribe un párrafo. Cada párrafo, imagen o título es un **bloque**.
+3. En una línea vacía escribe `/` y elige **Encabezado**; repite con `/lista` y `/imagen`.
+4. Selecciona un bloque y mira la barra que aparece encima: moverlo, cambiar alineación, borrarlo (⋮ → Eliminar).
+5. En el panel derecho, pestaña **Entrada**, asigna una categoría nueva («Pruebas») y dos etiquetas.
+6. Pulsa **Guardar borrador**, después **Vista previa** y, por último, **Publicar**.
+7. Visita el sitio y localiza tu entrada.
+
+**5. Crear una página.** Páginas → **Añadir nueva página** → título «Página de prueba», un párrafo y un bloque **Botones**. Publícala.
+
+**6. Usar la biblioteca de medios.** Medios → **Añadir nuevo archivo** → sube una imagen. Ábrela y rellena el **texto alternativo** (describe la imagen para personas que usan lectores de pantalla y para buscadores).
+
+**7. Personalizar la apariencia.** Apariencia → **Editor**:
+
+- **Navegación:** añade la «Página de prueba» al menú.
+- **Estilos:** cambia la paleta de colores y la tipografía, guarda y mira el sitio.
+- **Plantillas:** abre la plantilla «Entradas individuales» solo para ver cómo está hecha, sin guardar.
+- Vuelve a los estilos originales desde Estilos → ⋮ → **Restablecer**.
+
+**8. Instalar y quitar un plugin.** Plugins → **Añadir nuevo plugin** → busca «Contact Form 7» → **Instalar ahora** → **Activar**. Comprueba que aparece el menú «Contacto». Después **Desactívalo** y **Bórralo**: así se ve el ciclo completo.
+
+**9. Gestionar usuarios y roles.** Usuarios → **Añadir nuevo usuario** → crea `prueba` con rol **Colaborador**. Abre una ventana de incógnito, entra con él y comprueba qué menús ve.
+
+| Rol | Qué puede hacer |
+| --- | --- |
+| Administrador | Todo, incluidos temas, plugins y usuarios |
+| Editor | Publicar y editar cualquier entrada o página |
+| Autor | Publicar y editar solo sus propias entradas |
+| Colaborador | Escribir entradas, pero no publicarlas |
+| Suscriptor | Solo gestionar su perfil |
+
+**10. Revisar los ajustes básicos.** Ajustes → **Lectura**: prueba a poner la «Página de prueba» como portada estática y visita el sitio; después vuelve a «Tus últimas entradas».
+
+**Comprobación final (lista para marcar)**
+
+- [ ] Sé ir del panel al sitio público y volver.
+- [ ] He publicado una entrada con encabezado, lista, imagen, categoría y etiquetas.
+- [ ] He publicado una página y la he añadido al menú.
+- [ ] He subido una imagen con texto alternativo.
+- [ ] He instalado, activado, desactivado y borrado un plugin.
+- [ ] He creado un usuario y he comprobado sus permisos.
+
+**Limpieza:** borra la entrada, la página, la categoría «Pruebas» y el usuario `prueba`, y vacía la papelera.
+
+**Punto de control 5:** captura de la entrada de prueba publicada en el sitio y de la vista del panel con el usuario Colaborador.
+
+## Parte 6. Sitio web del Proyecto Intermodular
+
+Con WordPress ya instalado, cada alumno o alumna crea el sitio web de su Proyecto Intermodular (PI): presentación del proyecto, objetivos, servicios o productos y datos de contacto.
+
+**Ficha del Proyecto Intermodular.** Antes de empezar, entrega a la profesora una ficha breve: nombre del proyecto, finalidad, público objetivo, 3 servicios, productos o secciones principales y paleta de colores propuesta. El proyecto es ficticio: inventa el nombre, el logotipo, la dirección y los datos de contacto, sin usar marcas ni datos de empresas reales. El sitio debe dejar claro que es un ejercicio de clase: añade en el pie el texto «Sitio de prácticas del ciclo SMR, proyecto ficticio» y mantén activada la opción de disuadir a los buscadores. No publiques datos personales de nadie.
+
+**Descarga e instalación de una plantilla gratuita.** El sitio debe usar una plantilla (tema) descargada de internet, no la que trae WordPress por defecto.
+
+1. Busca la plantilla en el directorio oficial [wordpress.org/themes](https://wordpress.org/themes/), que solo publica temas gratuitos revisados. Filtra por la temática de tu proyecto y mira la **Vista previa** antes de elegir.
+2. Pulsa **Descargar** en la ficha del tema: obtendrás un fichero `.zip`. No lo descomprimas.
+3. Sube el límite de tamaño de PHP, porque por defecto es de 2 MB y muchas plantillas ocupan más. Por SSH:
+
+```bash
+sudo sed -i 's/^upload_max_filesize = .*/upload_max_filesize = 64M/; s/^post_max_size = .*/post_max_size = 64M/' /etc/php.ini
+sudo systemctl restart php-fpm
+```
+
+4. En el panel: Apariencia → Temas → **Añadir nuevo tema** → **Subir tema** → elige el `.zip` → **Instalar ahora** → **Activar**.
+5. Comprueba el resultado en el sitio público. Si la plantilla recomienda plugins o importar contenido de demostración, instálalos solo si los vas a usar.
+
+No descargues nunca temas de pago «gratis» («nulled») de webs no oficiales: suelen llevar código malicioso. En la memoria, indica el nombre de la plantilla, su enlace y por qué la elegiste.
+
+*Para ampliar (opcional):* instalarla por terminal, descargándola con `wget` en `/tmp`, descomprimiéndola con `unzip` en `/var/www/html/wp-content/themes/` y repitiendo el `chown` de la parte 4. Después se activa desde Apariencia → Temas.
 
 **Requisitos mínimos**
 
-- [ ] Tema de bloques (por ejemplo, Twenty Twenty-Five) personalizado desde Apariencia → Editor: logotipo, colores, tipografía, cabecera y pie con datos de contacto y horario.
+- [ ] Plantilla gratuita descargada e instalada, personalizada desde Apariencia → Editor o Apariencia → Personalizar (según la plantilla): logotipo, colores, tipografía, cabecera y pie con datos de contacto y horario.
 - [ ] Páginas: Inicio, Quiénes somos, Servicios o Productos, Contacto, Aviso legal y Política de privacidad.
 - [ ] Menú de navegación con todas las páginas y página de inicio estática (Ajustes → Lectura).
 - [ ] Sección de noticias o blog con al menos 3 entradas, 2 categorías, etiquetas e imagen destacada.
@@ -185,53 +285,11 @@ Con WordPress ya instalado, cada alumno o alumna crea el sitio corporativo de un
 - [ ] Copia de seguridad: Herramientas → Exportar (fichero XML) y volcado de la base de datos con `mysqldump`.
 
 ```bash
-mysqldump -u wpuser -p wordpress > ~/copia_wordpress.sql
+mysqldump -u wp-tunombre -p wordpress > ~/copia_wordpress.sql
 ```
 
 **Ampliaciones opcionales:** catálogo con WooCommerce (sin pasarela de pago real), sitio en dos idiomas o una página de preguntas frecuentes con bloques desplegables.
 
 Nota: el formulario de contacto se mostrará y validará los campos, pero es probable que los correos no lleguen. AWS limita el envío por el puerto 25 desde EC2 y no hay un servidor SMTP configurado. Basta con demostrar que el formulario funciona.
 
-## Entrega y rúbrica de evaluación
-
-Se entrega en la plataforma del centro un único PDF con la memoria técnica, más el fichero XML exportado y el volcado `.sql`. La memoria incluye la URL del sitio y el usuario y la contraseña del rol Editor para la profesora. El sitio debe estar accesible en la fecha de revisión (laboratorio iniciado).
-
-| Criterio | Peso | Qué se valora |
-| --- | --- | --- |
-| Instancia y red | 10 % | Tipo de instancia correcto, grupo de seguridad solo con los puertos necesarios, IP elástica asociada |
-| Pila LAMP y base de datos | 15 % | Servicios activos y habilitados, MariaDB asegurada, usuario propio con permisos limitados |
-| Instalación y configuración de WordPress | 15 % | wp-config con claves generadas, permisos correctos, enlaces permanentes, ajustes iniciales |
-| Estructura y contenidos del sitio | 25 % | Todas las páginas, menú, entradas con categorías, textos propios y coherentes con la empresa |
-| Diseño y usabilidad | 15 % | Identidad visual coherente, legibilidad, imágenes optimizadas, adaptación a móvil |
-| Plugins, usuarios y copia de seguridad | 10 % | Formulario y mapa funcionando, roles correctos, exportación y volcado válidos |
-| Memoria técnica | 10 % | Capturas de los 4 puntos de control, comandos explicados, problemas encontrados y cómo se resolvieron |
-
-Cada criterio se califica de 0 a 10 y se aplica su peso. Un criterio por debajo de 5 en las partes técnicas (las tres primeras filas) impide aprobar la práctica, porque sin servidor no hay sitio que evaluar.
-
-## Problemas frecuentes
-
-| Síntoma | Causa probable | Solución |
-| --- | --- | --- |
-| El navegador no carga la web | Falta la regla HTTP 80 o el navegador fuerza `https://` | Revisar el grupo de seguridad y escribir `http://` delante de la IP |
-| La web sale sin estilos o redirige a otra IP tras reiniciar el laboratorio | La IP pública cambió y WordPress guarda la antigua | Asociar una IP elástica y actualizar la URL en MariaDB (comando bajo la tabla) |
-| «Error al establecer una conexión con la base de datos» | Datos erróneos en `wp-config.php` o MariaDB parado | Revisar nombre, usuario y contraseña; `sudo systemctl start mariadb` |
-| WordPress pide datos FTP al instalar un plugin | Los ficheros no pertenecen a `apache` | Repetir el `chown` de la parte 4 |
-| Las páginas dan error 404 salvo la portada | `AllowOverride` sigue en `None` | Repetir el `sed` de la parte 4 y reiniciar `httpd` |
-| SSH: «Permission denied (publickey)» o «UNPROTECTED PRIVATE KEY» | Usuario o clave incorrectos, o permisos de la clave | Usuario `ec2-user`, clave `labsuser.pem`, `chmod 400` |
-| No deja subir imágenes de más de 2 MB | Límite por defecto de PHP | En `/etc/php.ini`: `upload_max_filesize = 64M` y `post_max_size = 64M`; reiniciar `php-fpm` |
-
-Actualizar la URL del sitio cuando ha cambiado la IP (dentro de `sudo mysql -u root -p`):
-
-```sql
-USE wordpress;
-UPDATE wp_options SET option_value = 'http://NUEVA_IP'
-  WHERE option_name IN ('siteurl', 'home');
-```
-
-## Notas para la profesora
-
-- La sesión del Learner Lab dura 4 horas. Al terminar, las instancias se detienen pero conservan los datos. Al volver a pulsar Start Lab, conviene comprobar en EC2 que la instancia está «En ejecución».
-- Cada alumno tiene un crédito limitado que se ve en el panel del laboratorio. Una `t3.micro` cuesta del orden de 0,01 $ por hora, así que la práctica consume muy poco si no se lanzan instancias grandes.
-- Las IP públicas (también las elásticas) tienen un pequeño coste por hora mientras existen. Al cerrar el curso, que cada alumno termine la instancia y libere la IP elástica.
-- Para revisar los sitios, basta con el usuario Editor de cada alumno. El laboratorio del alumno debe estar iniciado en el momento de la revisión, así que conviene fijar una franja de corrección en clase.
-- Esta guía usa Amazon Linux 2023 porque es la AMI por defecto y la que documenta AWS. En Ubuntu cambian el gestor de paquetes (`apt`), el usuario (`ubuntu`, `www-data`) y la ruta de Apache (`/etc/apache2`).
+## 
