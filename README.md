@@ -7,6 +7,7 @@
 - [Parte 4. Descarga, configuración e instalación de WordPress](#parte-4-descarga-configuración-e-instalación-de-wordpress)
 - [Parte 5. Primeros pasos con WordPress](#parte-5-primeros-pasos-con-wordpress)
 - [Parte 6. Sitio web del Proyecto Intermodular](#parte-6-sitio-web-del-proyecto-intermodular)
+- [Entrega](#Entrega)
 
 ## Introducción
 
@@ -292,4 +293,4 @@ mysqldump -u wp-tunombre -p wordpress > ~/copia_wordpress.sql
 
 Nota: el formulario de contacto se mostrará y validará los campos, pero es probable que los correos no lleguen. AWS limita el envío por el puerto 25 desde EC2 y no hay un servidor SMTP configurado. Basta con demostrar que el formulario funciona.
 
-## 
+## Entrega
